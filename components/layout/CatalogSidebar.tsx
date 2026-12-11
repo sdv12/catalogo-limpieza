@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useNovedadesSinVer } from "@/components/novedades/visto";
+import { BotonInstalar } from "@/components/app/BotonInstalar";
 import type { RolEfectivo, PermisoCatalogo, TipoCatalogo } from "@/lib/roles";
 
 type Item = {
@@ -202,7 +203,8 @@ export function CatalogSidebar({
           })}
         </nav>
 
-        <div className="border-t border-linea p-2">
+        <div className="space-y-0.5 border-t border-linea p-2">
+          <BotonInstalar variante="menu" />
           <Link
             href="/panel"
             onClick={onCerrar}

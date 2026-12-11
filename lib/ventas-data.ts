@@ -133,3 +133,17 @@ export async function cargarPedido(
       })),
   };
 }
+
+/** Pedidos en estado "nuevo" por catálogo (para las tarjetas del inicio). */
+export async function pedidosNuevosPorCatalogo(ids: string[]): Promise<Record<string, number>> {
+  if (ids.length === 0) return {};
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("orders")
+    .select("catalog_id")
+    .in("catalog_id", ids)
+    .eq("status", "nuevo");
+  const out: Record<string, number> = {};
+  for (const o of data ?? []) out[o.catalog_id] = (out[o.catalog_id] ?? 0) + 1;
+  return out;
+}

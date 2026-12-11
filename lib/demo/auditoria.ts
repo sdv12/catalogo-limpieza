@@ -29,6 +29,32 @@ const IGNORAR = new Set(["id", "catalog_id", "created_at", "updated_at", "create
 
 export type Actor = { uid: string | null; email: string | null };
 
+/** Igual que fn_log_finanzas: alta, cambio, anulación de gastos y accesos. */
+function logFinanzas(actor: Actor, nombreTabla: string, antes: Fila | null, despues: Fila | null) {
+  const a = antes ?? {};
+  const d = despues ?? {};
+  const changes: { field: string; old: unknown; new: unknown }[] = [];
+  for (const k of new Set([...Object.keys(a), ...Object.keys(d)])) {
+    if (["id", "created_at", "updated_at", "created_by", "updated_by", "user_id"].includes(k)) continue;
+    if (JSON.stringify(a[k] ?? null) !== JSON.stringify(d[k] ?? null)) changes.push({ field: k, old: a[k] ?? null, new: d[k] ?? null });
+  }
+  let action = !antes ? "create" : !despues ? "delete" : "update";
+  let reason: unknown = null;
+  if (antes && despues && a.is_deleted === false && d.is_deleted === true) {
+    action = "delete";
+    reason = d.delete_reason;
+  }
+  if (action === "update" && changes.length === 0) return;
+  const fila = despues ?? antes!;
+  tabla("finance_log").push({
+    id: crypto.randomUUID(),
+    entity_type: nombreTabla === "expenses" ? "gasto" : "acceso",
+    entity_id: fila.id ?? fila.user_id,
+    action, changes, reason, actor_id: actor.uid, actor_email: actor.email,
+    created_at: new Date().toISOString(),
+  });
+}
+
 export function auditar(
   actor: Actor,
   nombreTabla: string,
@@ -37,6 +63,10 @@ export function auditar(
   accion?: string,
   motivo?: string,
 ) {
+  if ((nombreTabla === "expenses" || nombreTabla === "finance_access") && actor.uid) {
+    logFinanzas(actor, nombreTabla, antes, despues);
+    return;
+  }
   const entidad = ENTIDAD[nombreTabla];
   if (!entidad || !actor.uid) return;
   const a = antes ?? {};

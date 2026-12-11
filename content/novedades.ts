@@ -16,8 +16,52 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.17.0",
+    fecha: "2026-12-10",
+    titulo: "Estadísticas y gastos de la empresa",
+    cambios: [
+      "Nueva sección «Estadísticas y gastos» en el inicio, solo para los dueños y las personas que ellos designen.",
+      "Cargás los gastos de la empresa (sueldos, alquiler, servicios, impuestos, publicidad…), generales o de cada tienda/sucursal. Los fijos se copian al mes siguiente con un clic.",
+      "Ves ventas, margen, gastos, resultado, cobrado y flujo de caja por día, semana o mes, comparados con el período anterior, y el resultado de cada tienda y sucursal.",
+      "Productos más vendidos, mejores clientes, canales y medios de cobro.",
+      "Un apartado de control: cancelaciones, descuentos dados, ventas bajo costo, diferencias de caja y recibos anulados.",
+      "El informe se imprime o guarda en PDF, y se descarga en Excel para el contador. Los gastos no se borran: se anulan con motivo y todo queda en el historial.",
+    ],
+  },
+  {
+    version: "0.16.0",
+    fecha: "2026-11-24",
+    titulo: "El panel se instala como app",
+    cambios: [
+      "Ahora podés instalar el panel en el celular (Android o iPhone) o en la computadora, y abrirlo con un toque desde el ícono de la gota, en su propia ventana.",
+      "En el inicio aparece el aviso «Usalo como una app», y en el menú de cada tienda o sucursal, «Instalar como app». En Chrome y Edge se instala con un clic; en iPhone te muestra el paso a paso.",
+      "Si se corta internet, la app te avisa que no hay conexión. Por seguridad, los datos de clientes, ventas y caja no quedan guardados en el dispositivo.",
+    ],
+  },
+  {
+    version: "0.15.0",
+    fecha: "2026-11-23",
+    titulo: "Pantallas de error más claras",
+    cambios: [
+      "Si una página no existe o no tenés acceso, ahora lo explica con claridad y te lleva al inicio o de vuelta a donde estabas.",
+      "Si algo falla al cargar, te pedimos disculpas, podés reintentar y aparece un código para avisarnos si se repite.",
+      "Si se corta internet, te avisa que es la conexión y que no se perdió nada de lo guardado.",
+      "Dentro de una tienda o sucursal, el error aparece sin perder el menú.",
+    ],
+  },
+  {
+    version: "0.14.0",
+    fecha: "2026-11-23",
+    titulo: "Pantalla principal renovada",
+    cambios: [
+      "Nueva pantalla de inicio: saludo con la fecha, las tiendas online y los locales separados, y cada uno con sus iniciales y su color.",
+      "Cada tienda y sucursal muestra cuántos pedidos nuevos tiene sin confirmar, para saber de un vistazo dónde hay trabajo.",
+      "Las novedades del panel ahora también se ven en el inicio, con lo último que cambió y el historial completo.",
+    ],
+  },
+  {
     version: "0.13.0",
-    fecha: "2026-11-25",
+    fecha: "2026-11-23",
     titulo: "Tiendas online y sucursales separadas",
     cambios: [
       "La pantalla principal ahora muestra las tiendas online (Aura, Aromas) y «Sucursales». Dentro de Sucursales aparecen los locales.",
@@ -28,7 +72,7 @@ export const NOVEDADES: Novedad[] = [
   },
   {
     version: "0.12.0",
-    fecha: "2026-11-24",
+    fecha: "2026-11-23",
     titulo: "Caja y cobranzas con recibo",
     cambios: [
       "Nueva sección «Caja»: cada uno abre su caja con el efectivo inicial, cobra, y al final del día la cierra contando el efectivo. Si hay sobrante o faltante queda registrado con una nota.",

@@ -490,6 +490,72 @@ function adjustStock(a: Actor, x: Fila) {
 }
 
 // ------------------------------------------------------------
+// Estadísticas y gastos (igual que finanzas_datos / tiene_finanzas)
+// ------------------------------------------------------------
+function tieneFinanzas(a: Actor) {
+  return esSuper(a) || tabla("finance_access").some((f) => f.user_id === a.uid);
+}
+const fechaAr = (ts: unknown) =>
+  ts ? new Date(String(ts)).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Cordoba" }) : null;
+
+function finanzasDatos(a: Actor, x: Fila) {
+  if (!a.uid || !tieneFinanzas(a)) falla("Sin acceso a estadísticas");
+  const { p_desde: desde, p_hasta: hasta } = x;
+  if (!desde || !hasta || hasta < desde) falla("Período inválido");
+  const entre = (f: string | null) => f != null && f >= desde && f <= hasta;
+  const hoy = hoyAr();
+  const clientes = new Map(tabla("customers").map((c) => [c.id, c]));
+  const pedidos = tabla("orders").filter((o) => entre(fechaAr(o.confirmed_at)) || entre(fechaAr(o.cancelled_at)));
+  const ids = new Set(pedidos.map((o) => o.id));
+  const recibos = tabla("receipts").filter((r) => entre(fechaAr(r.created_at)));
+  const recPorId = new Map(recibos.map((r) => [r.id, r]));
+  const perfiles = new Map(tabla("profiles").map((p) => [p.id, p]));
+  const porCat = <T,>(xs: Fila[], fn: (rows: Fila[]) => T) => {
+    const m = new Map<unknown, Fila[]>();
+    for (const r of xs) m.set(r.catalog_id, [...(m.get(r.catalog_id) ?? []), r]);
+    return [...m].map(([catalog_id, rows]) => ({ catalog_id, ...fn(rows) }));
+  };
+  return {
+    catalogos: tabla("catalogs").filter((c) => c.is_active).map((c) => ({ id: c.id, name: c.name, slug: c.slug, kind: c.kind })),
+    pedidos: pedidos.map((o) => ({
+      id: o.id, catalog_id: o.catalog_id, number: o.number, status: o.status, channel: o.channel,
+      payment_terms: o.payment_terms, total: o.total, customer_id: o.customer_id,
+      cliente: clientes.get(o.customer_id)?.name ?? o.contact_name, confirmed_at: o.confirmed_at,
+      cancelled_at: o.cancelled_at, cancel_reason: o.cancel_reason,
+    })),
+    items: tabla("order_items").filter((i) => ids.has(i.order_id)).map((i) => ({
+      order_id: i.order_id, catalog_id: i.catalog_id, variant_id: i.variant_id, product_name: i.product_name,
+      variant_name: i.variant_name, sku: i.sku, quantity: i.quantity, unit_price: i.unit_price, list_price: i.list_price,
+      unit_cost: i.unit_cost, price_source: i.price_source, price_reason: i.price_reason, line_total: i.line_total,
+    })),
+    cobros: tabla("receipt_lines").filter((l) => recPorId.has(l.receipt_id)).map((l) => {
+      const r = recPorId.get(l.receipt_id)!;
+      return { receipt_id: r.id, catalog_id: r.catalog_id, number: r.number, status: r.status, order_id: r.order_id,
+        customer_id: r.customer_id, method: l.method, amount: l.amount, created_at: r.created_at };
+    }),
+    gastos: tabla("expenses").filter((e) => !e.is_deleted && entre(e.expense_date)).map((e) => ({
+      id: e.id, catalog_id: e.catalog_id, category: e.category, description: e.description, amount: e.amount,
+      expense_date: e.expense_date, payment_method: e.payment_method, supplier_name: e.supplier_name, is_recurring: e.is_recurring,
+    })),
+    cajas: tabla("cash_sessions").filter((s) => s.status === "cerrada" && entre(fechaAr(s.closed_at))).map((s) => ({
+      id: s.id, catalog_id: s.catalog_id, usuario: perfiles.get(s.user_id)?.full_name ?? perfiles.get(s.user_id)?.email ?? null,
+      difference: s.difference, closed_at: s.closed_at,
+    })),
+    deuda: porCat(tabla("customers").filter((c) => !c.is_deleted && Number(c.balance) > 0), (rows) => ({
+      total: r2(rows.reduce((t, c) => t + Number(c.balance), 0)),
+      en_mora: r2(rows.filter((c) => c.next_due_date && c.next_due_date < hoy).reduce((t, c) => t + Number(c.balance), 0)),
+      clientes: rows.length,
+      clientes_mora: rows.filter((c) => c.next_due_date && c.next_due_date < hoy).length,
+    })),
+    stock: porCat(tabla("product_variants").filter((v) => !v.is_deleted), (rows) => ({
+      valor_costo: r2(rows.reduce((t, v) => t + Math.max(0, Number(v.stock)) * Number(v.cost ?? 0), 0)),
+      unidades: rows.reduce((t, v) => t + Math.max(0, Number(v.stock)), 0),
+      sin_stock: rows.filter((v) => Number(v.stock) <= 0).length,
+    })),
+  };
+}
+
+// ------------------------------------------------------------
 export function ejecutarRpc(nombre: string, x: Fila, a: Actor): unknown {
   switch (nombre) {
     case "precio_de_lista": return [precioDeLista(x.p_variant, x.p_customer)];
@@ -514,6 +580,15 @@ export function ejecutarRpc(nombre: string, x: Fila, a: Actor): unknown {
     case "adjust_stock": return adjustStock(a, x);
     case "customers_por_cobrar": return [];
     case "supplier_products": return [];
+    case "tiene_finanzas": return tieneFinanzas(a);
+    case "es_dueno_finanzas": return esSuper(a) || tabla("finance_access").some((f) => f.user_id === a.uid && f.role === "dueno");
+    case "finanzas_datos": return finanzasDatos(a, x);
+    case "finanzas_lugares":
+      return tieneFinanzas(a)
+        ? tabla("catalogs").filter((c) => c.is_active)
+            .sort((p, q) => String(p.kind).localeCompare(String(q.kind)) || String(p.name).localeCompare(String(q.name)))
+            .map((c) => ({ id: c.id, name: c.name, kind: c.kind }))
+        : [];
   }
   return falla(`"${nombre}" no está disponible en el modo demo`);
 }

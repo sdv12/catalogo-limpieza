@@ -21,7 +21,7 @@ const catalogoSchema = z.object({
 });
 
 /** Slugs que usan pantallas del panel (/panel/catalogos, /panel/sucursales). */
-const SLUGS_RESERVADOS = new Set(["catalogos", "sucursales", "nuevo", "api"]);
+const SLUGS_RESERVADOS = new Set(["catalogos", "sucursales", "novedades", "instalar", "finanzas", "nuevo", "api"]);
 
 export async function crearCatalogo(
   _prev: Resultado | null,

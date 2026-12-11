@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="space-y-1.5 px-4 pt-6 pb-4 text-center text-xs text-texto-tenue print:hidden">
       <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-        <span>Panel de catálogo v{pkg.version}</span>
+        <span>Panel de gestión v{pkg.version}</span>
         <span aria-hidden>·</span>
         <span>Producto cordobés 🧉</span>
       </p>

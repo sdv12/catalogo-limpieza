@@ -169,6 +169,7 @@ const DEFAULTS: Record<string, Fila> = {
   customer_prices: { ends_on: null },
   product_images: { position: 0, is_primary: false },
   profiles: { is_active: true, is_superadmin: false },
+  expenses: { is_deleted: false, is_recurring: false, deleted_at: null, deleted_by: null, delete_reason: null, supplier_name: null, receipt_ref: null, payment_method: null },
 };
 const UNICOS: Record<string, string[][]> = {
   catalogs: [["slug"]],
@@ -177,6 +178,7 @@ const UNICOS: Record<string, string[][]> = {
   customer_prices: [["customer_id", "variant_id"]],
   variant_prices: [["variant_id", "price_tier_id"]],
   catalog_members: [["catalog_id", "user_id"]],
+  finance_access: [["user_id"]],
   categories: [["catalog_id", "slug"]],
   price_tiers: [["catalog_id", "code"]],
   product_suppliers: [["product_id", "supplier_id"]],
@@ -351,7 +353,7 @@ class Consulta implements PromiseLike<Resultado> {
           catalog_id: undefined, ...DEFAULTS[this.nombre], ...entrada,
         };
         if (nueva.catalog_id === undefined) delete nueva.catalog_id;
-        if (this.nombre === "catalog_members" || this.nombre === "product_categories" || this.nombre === "product_suppliers") delete nueva.id;
+        if (["catalog_members", "product_categories", "product_suppliers", "finance_access"].includes(this.nombre)) delete nueva.id;
         if (violaUnico(this.nombre, nueva)) {
           return { data: null, error: { message: `duplicate key value violates unique constraint (${this.nombre})`, code: "23505" }, status: 409 };
         }

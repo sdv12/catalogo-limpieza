@@ -64,11 +64,61 @@ Si no podés entrar:
     titulo: "Qué cambió en el panel (Novedades)",
     claves: ["novedades", "que cambio", "cambios", "actualizacion", "actualizaciones", "nuevo", "version", "punto rojo", "puntito rojo", "que hay de nuevo"],
     respuesta: `En el menú lateral está "Novedades": ahí se cuenta cada actualización del panel, con la fecha y qué cambió.
-1. Tocá "Novedades" en el menú (abajo de "Actividad").
-2. Arriba de todo está lo último que se agregó.
+1. En la pantalla de inicio, en "Novedades del panel", está lo último que cambió. Tocala para ver el historial completo.
+2. Dentro de cada tienda o sucursal también está "Novedades" en el menú (abajo de "Actividad").
 Cuando hay algo nuevo que todavía no viste, aparece un puntito rojo al lado de "Novedades". Se apaga cuando la abrís.
 La versión actual del panel figura también abajo de cada pantalla.`,
     relacionados: ["dashboard", "actividad"],
+  },
+  {
+    id: "instalar-app",
+    categoria: "General",
+    titulo: "Instalar el panel como app (celular o computadora)",
+    claves: ["instalar", "app", "aplicacion", "descargar", "icono", "acceso directo", "celular", "telefono", "iphone", "android", "computadora", "escritorio", "pantalla de inicio"],
+    respuesta: `El panel se instala como una app, sin ir a la tienda de apps:
+- Computadora (Chrome o Edge) y Android (Chrome): tocá "Instalar app" arriba a la derecha o "Instalar como app" en el menú, y confirmá. Si no aparece, en el navegador: menú ⋮ → "Instalar app" / "Agregar a la pantalla principal".
+- iPhone: abrí el panel en Safari → Compartir (cuadrado con flecha) → "Agregar a inicio" → "Agregar".
+Queda el ícono de la gota, «Panel». En "Instalar app" (desde el inicio) está el paso a paso con dibujos.`,
+    relacionados: ["novedades"],
+  },
+  {
+    id: "estadisticas",
+    categoria: "General",
+    titulo: "Estadísticas e informe de la empresa",
+    claves: ["estadisticas", "informe", "reporte", "resultado", "ganancia", "perdida", "cuanto gane", "cuanto ganamos", "ganamos", "ganancias", "balance", "metricas", "rentabilidad", "como venimos", "excel", "pdf", "contador"],
+    requiere: "admin",
+    respuesta: `Solo lo ven los dueños y las personas que ellos designan.
+1. En el inicio, en "Administración", tocá "Estadísticas y gastos".
+2. Elegí el período (hoy, semana, mes, año o fechas a mano), cómo agruparlo (por día, semana o mes) y si querés toda la empresa o una tienda/sucursal.
+3. Ves ventas, gastos, resultado, cobrado y flujo de caja comparados con el período anterior, el resultado de cada lugar, productos y clientes que más compraron, y lo que conviene revisar (cancelaciones, descuentos, diferencias de caja).
+4. "Informe / PDF" lo imprime o guarda; "Excel" lo descarga para el contador.`,
+    relacionados: ["gastos-cargar", "accesos-estadisticas"],
+  },
+  {
+    id: "gastos-cargar",
+    categoria: "General",
+    titulo: "Cargar gastos (sueldos, alquiler, servicios…)",
+    claves: ["gasto", "gastos", "cargar gasto", "sueldo", "sueldos", "alquiler", "luz", "servicios", "impuestos", "pago proveedor", "gasto fijo", "copiar gastos"],
+    requiere: "admin",
+    respuesta: `1. "Estadísticas y gastos" → pestaña "Gastos" → "Cargar gasto".
+2. Elegí la categoría, de dónde es (general de la empresa o una tienda/sucursal), la descripción, el importe y la fecha.
+3. Si se repite todos los meses (sueldos, alquiler), marcá "gasto fijo": al mes siguiente lo copiás con "Copiar fijos" y ajustás el importe.
+Los gastos no se borran: se anulan con motivo, y todo queda en el "Historial de cambios".
+La compra de mercadería no se resta del resultado (ya está en el costo de lo vendido), pero sí del flujo de caja.`,
+    relacionados: ["estadisticas"],
+  },
+  {
+    id: "accesos-estadisticas",
+    categoria: "General",
+    titulo: "Quién puede ver las estadísticas",
+    claves: ["acceso estadisticas", "quien ve los gastos", "dar acceso", "darle acceso", "acceso gastos", "contador acceso", "designar", "dueño"],
+    requiere: "admin",
+    respuesta: `Las estadísticas y los gastos (sueldos incluidos) solo los ven el administrador general, los dueños y quienes un dueño designe.
+1. Un dueño entra a "Estadísticas y gastos" → pestaña "Accesos".
+2. Escribe el email de la persona (tiene que ser usuario del panel) y toca "Dar acceso". Entra como invitado: ve todo y carga gastos, pero no da accesos.
+3. Para sacarlo, el tachito al lado de su nombre.
+A los dueños solo los designa el administrador general.`,
+    relacionados: ["estadisticas"],
   },
   {
     id: "cambiar-catalogo",

@@ -71,6 +71,7 @@ export function datosIniciales(): Tablas {
     product_suppliers: [], promotions: [], customer_transactions: [], debt_notifications: [],
     customer_prices: [], orders: [], order_items: [], channel_keys: [], cash_sessions: [],
     receipts: [], receipt_lines: [], cash_movements: [], import_batches: [],
+    expenses: [], finance_access: [], finance_log: [],
   };
 
   for (const u of USUARIOS_DEMO) {
@@ -243,5 +244,188 @@ export function datosIniciales(): Tablas {
       });
     }
   }
+  agregarHistorial(t);
   return t;
+}
+
+// ------------------------------------------------------------
+// Historial inventado de 3 meses: ventas, cobros, cajas y gastos, para que
+// Estadísticas tenga qué mostrar. Determinístico (misma semilla, mismos datos).
+// ------------------------------------------------------------
+function azar(semilla: number) {
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function agregarHistorial(t: Tablas) {
+  const rnd = azar(20261210);
+  const entre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+  const elegir = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+  const hoy = diasDesdeHoy(0);
+  const enArg = (fecha: string, hora: number) => new Date(`${fecha}T${String(hora).padStart(2, "0")}:00:00-03:00`).toISOString();
+  const metodos = ["efectivo", "efectivo", "transferencia", "transferencia", "mercado_pago", "debito", "credito"];
+  const id = () => crypto.randomUUID();
+
+  // Matías es dueño: ve Estadísticas (y puede designar a otros)
+  t.finance_access.push({ user_id: MATIAS, role: "dueno", created_at: haceHoras(2000), created_by: SERGIO });
+
+  const intensidad: Record<string, number> = { aura: 5, aromas: 8, "sucursal-centro": 6, "sucursal-norte": 4 };
+
+  for (const cat of t.catalogs) {
+    const cid = cat.id as string;
+    const variantes = t.product_variants.filter((v) => v.catalog_id === cid);
+    const tiers = t.price_tiers.filter((x) => x.catalog_id === cid);
+    const general = tiers.find((x) => x.is_default)!;
+    const clientes = t.customers.filter((c) => c.catalog_id === cid);
+    const precio = (vid: unknown, tier: unknown) =>
+      Number(t.variant_prices.find((p) => p.variant_id === vid && p.price_tier_id === tier)!.price);
+    const vendedor = cat.slug === "sucursal-centro" ? LUCIA : MATIAS;
+
+    for (let dia = 92; dia >= 1; dia--) {
+      const fecha = diasDesdeHoy(-dia);
+      const domingo = new Date(`${fecha}T12:00:00Z`).getUTCDay() === 0;
+      if (domingo) continue;
+      // una caja por día y lugar
+      const sesion = {
+        id: id(), catalog_id: cid, user_id: vendedor, status: "cerrada", opened_at: enArg(fecha, 9),
+        opening_amount: 20000, closed_at: enArg(fecha, 19), closed_by: vendedor, expected_cash: 0,
+        counted_cash: 0, difference: 0, closing_note: null as string | null, created_at: enArg(fecha, 9), updated_at: enArg(fecha, 19),
+      };
+      let efectivo = 20000;
+      const cantidad = entre(0, intensidad[cat.slug as string] ?? 2);
+      for (let n = 0; n < cantidad; n++) {
+        const oid = id();
+        const cli = rnd() < 0.45 ? elegir(clientes) : null;
+        const tier = cli?.price_tier_id ?? general.id;
+        const cc = !!cli && rnd() < 0.4;
+        const hora = entre(9, 18);
+        const confirmado = enArg(fecha, hora);
+        let total = 0;
+        const renglones = entre(1, 3);
+        const usadas = new Set<unknown>();
+        for (let r = 0; r < renglones; r++) {
+          const v = elegir(variantes);
+          if (usadas.has(v.id)) continue;
+          usadas.add(v.id);
+          const prod = t.products.find((p) => p.id === v.product_id)!;
+          const q = entre(1, cli ? 12 : 4);
+          const lista = precio(v.id, tier);
+          let unit = lista;
+          let source = "lista";
+          let reason: string | null = null;
+          const dado = rnd();
+          if (dado < 0.05) { unit = Math.round(lista * 0.88); source = "manual"; reason = "Acuerdo por volumen"; }
+          else if (dado < 0.06) { unit = Math.round(Number(v.cost) * 0.9); source = "manual"; reason = "Liquidación"; }
+          t.order_items.push({
+            id: id(), catalog_id: cid, order_id: oid, variant_id: v.id, position: r + 1, product_name: prod.name,
+            variant_name: v.name, sku: v.sku, quantity: q, list_price: lista, unit_price: unit, price_source: source,
+            price_reason: reason, save_special: false, unit_cost: v.cost, line_total: unit * q, created_at: confirmado,
+          });
+          total += unit * q;
+        }
+        const cancelado = rnd() < 0.03;
+        const canal = cat.kind === "ecommerce" ? elegir(["panel", "tienda", "tienda", "whatsapp"]) : "panel";
+        t.orders.push({
+          id: oid, catalog_id: cid, number: 0, channel: canal, channel_name: canal === "tienda" ? `Tienda ${cat.name}` : canal === "whatsapp" ? "Bot WhatsApp" : null,
+          external_ref: null, status: cancelado ? "cancelado" : "entregado", customer_id: cli?.id ?? null,
+          contact_name: cli ? null : elegir(["Juana Pérez", "Carlos Ruiz", "Ana Torres", "Luis Gómez", "Mostrador"]),
+          contact_phone: null, contact_email: null, delivery_address: null, notes: null,
+          payment_terms: cc ? "cuenta_corriente" : "contado", due_date: cc ? diasDesdeHoy(-dia + 30) : null,
+          total, paid_total: cc || cancelado ? 0 : total, collect_on_delivery: false,
+          confirmed_at: confirmado, confirmed_by: vendedor, delivered_at: cancelado ? null : confirmado, delivered_by: vendedor,
+          cancelled_at: cancelado ? enArg(fecha, Math.min(hora + 1, 19)) : null, cancelled_by: cancelado ? MATIAS : null,
+          cancel_reason: cancelado ? elegir(["El cliente se arrepintió", "Pedido duplicado"]) : null,
+          created_at: confirmado, updated_at: confirmado, created_by: vendedor, updated_by: vendedor,
+        });
+        if (cancelado) continue;
+        if (cc) {
+          t.customer_transactions.push({
+            id: id(), catalog_id: cid, customer_id: cli!.id, kind: "cargo", amount: total, due_date: diasDesdeHoy(-dia + 30),
+            note: "Pedido", is_deleted: false, created_at: confirmado, updated_at: confirmado, created_by: vendedor,
+            updated_by: vendedor, order_id: oid, receipt_id: null,
+          });
+          continue;
+        }
+        const rid = id();
+        const metodo = elegir(metodos);
+        t.receipts.push({
+          id: rid, catalog_id: cid, number: 0, session_id: sesion.id, customer_id: cli?.id ?? null, order_id: oid,
+          total, note: null, status: "valido", voided_at: null, voided_by: null, void_reason: null, emailed_at: null,
+          created_at: confirmado, updated_at: confirmado, created_by: vendedor,
+        });
+        t.receipt_lines.push({ id: id(), catalog_id: cid, receipt_id: rid, method: metodo, amount: total, reference: null });
+        if (metodo === "efectivo") efectivo += total;
+      }
+      // cobros de cuenta corriente de vez en cuando
+      if (clientes.length && rnd() < 0.25) {
+        const cli = elegir(clientes);
+        const monto = entre(20, 90) * 1000;
+        const rid = id();
+        const ts = enArg(fecha, 17);
+        t.receipts.push({
+          id: rid, catalog_id: cid, number: 0, session_id: sesion.id, customer_id: cli.id, order_id: null, total: monto,
+          note: null, status: "valido", voided_at: null, voided_by: null, void_reason: null, emailed_at: null,
+          created_at: ts, updated_at: ts, created_by: vendedor,
+        });
+        t.receipt_lines.push({ id: id(), catalog_id: cid, receipt_id: rid, method: "transferencia", amount: monto, reference: null });
+        t.customer_transactions.push({
+          id: id(), catalog_id: cid, customer_id: cli.id, kind: "pago", amount: -monto, due_date: null, note: "Recibo",
+          is_deleted: false, created_at: ts, updated_at: ts, created_by: vendedor, updated_by: vendedor, order_id: null, receipt_id: rid,
+        });
+      }
+      const dif = rnd() < 0.08 ? elegir([-1500, -500, -200, 300]) : 0;
+      Object.assign(sesion, {
+        expected_cash: efectivo, counted_cash: efectivo + dif, difference: dif,
+        closing_note: dif ? (dif < 0 ? "Faltó cambio" : "Sobró, lo reviso") : null,
+      });
+      t.cash_sessions.push(sesion);
+    }
+
+    // numeración correlativa por lugar (pedidos y recibos)
+    const ordenar = (xs: Record<string, unknown>[]) => xs.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    ordenar(t.orders.filter((o) => o.catalog_id === cid)).forEach((o, i) => (o.number = i + 1));
+    ordenar(t.receipts.filter((r) => r.catalog_id === cid)).forEach((r, i) => (r.number = i + 1));
+  }
+
+  // Gastos fijos y variables de los últimos 3 meses
+  const lugar = (slug: string) => t.catalogs.find((c) => c.slug === slug)!.id;
+  const gasto = (fecha: string, catalog_id: unknown, category: string, description: string, amount: number, recurring: boolean, method = "transferencia", supplier: string | null = null) => {
+    if (fecha > hoy) return;
+    t.expenses.push({
+      id: id(), catalog_id, category, description, amount, expense_date: fecha, payment_method: method,
+      supplier_name: supplier, receipt_ref: null, is_recurring: recurring, is_deleted: false, deleted_at: null,
+      deleted_by: null, delete_reason: null, created_at: enArg(fecha, 10), updated_at: enArg(fecha, 10),
+      created_by: MATIAS, updated_by: MATIAS,
+    });
+  };
+  for (let m = 2; m >= 0; m--) {
+    const base = new Date(`${hoy}T12:00:00Z`);
+    base.setUTCDate(1);
+    base.setUTCMonth(base.getUTCMonth() - m);
+    const mes = base.toISOString().slice(0, 7);
+    const ajuste = 1 + (2 - m) * 0.04; // la inflación también en el demo
+    const r = (n: number) => Math.round((n * ajuste) / 100) * 100;
+    gasto(`${mes}-05`, null, "sueldos", "Sueldos administración", r(850000), true);
+    gasto(`${mes}-05`, lugar("sucursal-centro"), "sueldos", "Sueldos Sucursal Centro", r(720000), true);
+    gasto(`${mes}-05`, lugar("sucursal-norte"), "sueldos", "Sueldos Sucursal Norte", r(640000), true);
+    gasto(`${mes}-10`, null, "honorarios", "Honorarios del contador", r(180000), true, "transferencia", "Estudio Contable Ríos");
+    gasto(`${mes}-01`, lugar("sucursal-centro"), "alquiler", "Alquiler local Centro", r(650000), true, "transferencia", "Inmobiliaria Sol");
+    gasto(`${mes}-01`, lugar("sucursal-norte"), "alquiler", "Alquiler local Norte", r(520000), true, "transferencia", "Inmobiliaria Sol");
+    gasto(`${mes}-01`, lugar("aromas"), "alquiler", "Alquiler depósito", r(480000), true, "transferencia", "Depósitos del Sur");
+    gasto(`${mes}-12`, lugar("sucursal-centro"), "servicios", "Luz local Centro", r(entre(55, 90) * 1000), true, "debito_automatico", "EPEC");
+    gasto(`${mes}-12`, lugar("sucursal-norte"), "servicios", "Luz local Norte", r(entre(40, 70) * 1000), true, "debito_automatico", "EPEC");
+    gasto(`${mes}-08`, null, "servicios", "Internet y telefonía", r(45000), true, "debito_automatico", "Fibertel");
+    gasto(`${mes}-15`, lugar("aura"), "publicidad", "Publicidad en redes (Aura)", r(entre(90, 160) * 1000), false, "tarjeta", "Meta");
+    gasto(`${mes}-15`, lugar("aromas"), "publicidad", "Publicidad en redes (Aromas)", r(entre(110, 180) * 1000), false, "tarjeta", "Meta");
+    gasto(`${mes}-20`, lugar("aromas"), "mercaderia", "Compra de mercadería", r(entre(900, 1400) * 1000), false, "transferencia", "Químicos del Centro");
+    gasto(`${mes}-18`, lugar("aromas"), "fletes", "Fletes de reparto", r(entre(60, 95) * 1000), false, "efectivo", "Fletes Rápido");
+    gasto(`${mes}-20`, null, "impuestos", "Ingresos Brutos", r(entre(150, 220) * 1000), false);
+    gasto(`${mes}-25`, null, "comisiones", "Comisiones Mercado Pago y banco", r(entre(30, 60) * 1000), false, "debito_automatico");
+    if (m === 1) gasto(`${mes}-22`, lugar("sucursal-centro"), "mantenimiento", "Arreglo de la persiana", 85000, false, "efectivo");
+  }
 }

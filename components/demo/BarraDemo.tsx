@@ -9,7 +9,7 @@ type Usuario = { id: string; nombre: string };
 /** Barra del modo demo local: elegir con qué usuario probar y reiniciar los datos. */
 export function BarraDemo({ usuarios, actual }: { usuarios: Usuario[]; actual: string }) {
   const pathname = usePathname();
-  const [abierta, setAbierta] = useState(true);
+  const [abierta, setAbierta] = useState(false);
   const ir = (params: string) => {
     // navegación completa a propósito: la ruta setea la cookie del usuario demo
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -53,7 +53,7 @@ export function BarraDemo({ usuarios, actual }: { usuarios: Usuario[]; actual: s
             Reiniciar datos
           </button>
           <p className="text-[11px] leading-snug text-texto-sec">
-            Nada de esto toca la base real. Los datos se pierden al reiniciar el servidor.
+            Nada de esto toca la base real. Los datos pueden volver a cero solos si el servidor se reinicia.
           </p>
         </div>
       )}

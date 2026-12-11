@@ -663,6 +663,138 @@ export type Database = {
           },
         ]
       }
+      expenses: {
+        Row: {
+          amount: number
+          catalog_id: string | null
+          category: string
+          created_at: string
+          created_by: string
+          delete_reason: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          description: string
+          expense_date: string
+          id: string
+          is_deleted: boolean
+          is_recurring: boolean
+          payment_method: string | null
+          receipt_ref: string | null
+          supplier_name: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          catalog_id?: string | null
+          category: string
+          created_at?: string
+          created_by: string
+          delete_reason?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          description: string
+          expense_date: string
+          id?: string
+          is_deleted?: boolean
+          is_recurring?: boolean
+          payment_method?: string | null
+          receipt_ref?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          catalog_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string
+          delete_reason?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          description?: string
+          expense_date?: string
+          id?: string
+          is_deleted?: boolean
+          is_recurring?: boolean
+          payment_method?: string | null
+          receipt_ref?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_access: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      finance_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          changes: Json
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          changes?: Json
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          changes?: Json
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string | null
+        }
+        Relationships: [
+
+        ]
+      }
       import_batches: {
         Row: {
           actor_id: string
@@ -1867,6 +1999,10 @@ export type Database = {
         Returns: undefined
       }
       crear_pedido_externo: { Args: { p_key_id: string; p_payload: Json }; Returns: Json }
+      es_dueno_finanzas: { Args: never; Returns: boolean }
+      finanzas_datos: { Args: { p_desde: string; p_hasta: string }; Returns: Json }
+      finanzas_lugares: { Args: never; Returns: { id: string; kind: string; name: string }[] }
+      tiene_finanzas: { Args: never; Returns: boolean }
       guardar_pedido: {
         Args: {
           p_catalog: string
