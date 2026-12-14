@@ -16,6 +16,17 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.18.0",
+    fecha: "2026-12-12",
+    titulo: "Más rápido y más firme con muchos usuarios a la vez",
+    cambios: [
+      "Ventas, productos, inicio de cada tienda y actividad cargan mucho más rápido cuando hay años de datos.",
+      "Varias ventas a cuenta corriente al mismo tiempo ya no pueden pasarse juntas del límite del cliente.",
+      "Si entra un cobro justo cuando se cierra la caja, el arqueo queda siempre correcto.",
+      "Una deuda vencida figura «en mora» hasta que se paga. Antes dejaba de figurar al cargar cualquier otro movimiento. Los pagos cancelan primero lo más viejo.",
+    ],
+  },
+  {
     version: "0.17.0",
     fecha: "2026-12-10",
     titulo: "Estadísticas y gastos de la empresa",

@@ -1,0 +1,15 @@
+{
+  "name": "resistencia",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas de resistencia del panel contra un Postgres local descartable. No toca producción.",
+  "scripts": {
+    "concurrencia": "node concurrencia.mjs",
+    "volumen": "node volumen.mjs",
+    "web": "node web.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "pg": "^8.23.1"
+  }
+}
