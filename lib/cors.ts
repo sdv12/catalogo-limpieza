@@ -37,6 +37,9 @@ export function jsonPublico(
     headers: {
       ...corsHeaders(origin),
       "cache-control": `public, s-maxage=${init?.maxAge ?? 120}, stale-while-revalidate=600`,
+      // Sin esto, la caché de Netlify guarda una sola respuesta por ruta e
+      // ignora ?q=, ?categoria=, ?sku=, ?offset= (todas devolvían lo mismo).
+      "netlify-vary": "query",
     },
   });
 }
