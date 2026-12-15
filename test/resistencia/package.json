@@ -6,6 +6,7 @@
   "scripts": {
     "concurrencia": "node concurrencia.mjs",
     "volumen": "node volumen.mjs",
+    "sucursales": "node sucursales.mjs",
     "web": "node web.mjs"
   },
   "dependencies": {

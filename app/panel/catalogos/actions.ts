@@ -21,7 +21,7 @@ const catalogoSchema = z.object({
 });
 
 /** Slugs que usan pantallas del panel (/panel/catalogos, /panel/sucursales). */
-const SLUGS_RESERVADOS = new Set(["catalogos", "sucursales", "novedades", "instalar", "finanzas", "nuevo", "api"]);
+const SLUGS_RESERVADOS = new Set(["catalogos", "sucursales", "novedades", "instalar", "finanzas", "sistema", "nuevo", "api"]);
 
 export async function crearCatalogo(
   _prev: Resultado | null,
@@ -229,7 +229,7 @@ export async function quitarMiembro(
 
 /**
  * Da de baja a un administrador general: le quita el nivel y desactiva la
- * cuenta. El titular del sistema está protegido también en la base
+ * cuenta. Las cuentas protegidas (is_titular) lo están también en la base
  * (trigger protect_profile_privileges), así que nadie puede quitarlo.
  */
 export async function bajaAdministradorGeneral(userId: string): Promise<Resultado> {
@@ -250,7 +250,7 @@ export async function bajaAdministradorGeneral(userId: string): Promise<Resultad
     return { ok: false, message: "Ese usuario no es administrador general" };
   }
   if (objetivo.is_titular) {
-    return { ok: false, message: "El titular del sistema no puede ser dado de baja" };
+    return { ok: false, message: "Esta cuenta está protegida: no puede ser dada de baja" };
   }
   const { error } = await supabase
     .from("profiles")

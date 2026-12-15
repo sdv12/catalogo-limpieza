@@ -770,14 +770,36 @@ Después, el administrador de esa sucursal maneja sus empleados y permisos desde
   {
     id: "administradores-generales",
     categoria: "Usuarios",
-    titulo: "Administradores generales y titular",
-    claves: ["administrador general", "administradores generales", "superadmin", "titular", "dar de baja administrador", "quitar administrador", "control total"],
+    titulo: "Administradores generales y cuentas protegidas",
+    claves: ["administrador general", "administradores generales", "superadmin", "titular", "protegido", "cuenta protegida", "dar de baja administrador", "quitar administrador", "control total"],
     requiere: "superadmin",
     respuesta: `Los administradores generales tienen control total: todas las tiendas y sucursales, usuarios, permisos, actividad y estadísticas.
 - Los ves en "Administrar tiendas, sucursales y usuarios" → "Administradores generales".
-- El titular (corona) no puede ser dado de baja por nadie, ni perder su nivel.
+- Las cuentas protegidas (corona) no pueden ser dadas de baja por nadie, ni perder su nivel.
 - Al resto los puede dar de baja otro administrador general con el tachito: pierde el nivel y su cuenta queda desactivada.
 - Nadie puede darse de baja a sí mismo.`,
+  },
+
+  {
+    id: "estado-sistema",
+    categoria: "Usuarios",
+    titulo: "Estado del sistema, lentitud y límites",
+    claves: ["estado del sistema", "lento", "lentitud", "tarda", "tardando", "mucha carga", "limite", "espacio", "base de datos", "conexiones", "alerta"],
+    requiere: "superadmin",
+    respuesta: `Si algo tarda más de 5 segundos, el panel avisa "Está tardando más de lo normal" y lo anota.
+- En el inicio, "Estado del sistema" muestra cuánto se usa de la base y de los archivos, las conexiones y las esperas largas.
+- Avisa al 70 % del límite del plan y alerta al 90 %. Si aparece la alerta, hay que ampliar el plan de Supabase o limpiar datos viejos.
+- Si el aviso de lentitud se repite mucho, avisale al desarrollador.`,
+  },
+  {
+    id: "esta-lento",
+    categoria: "Problemas",
+    titulo: "El sistema está tardando",
+    claves: ["tarda", "tardando", "lento", "no carga", "esta lento", "mucha carga", "se colgo"],
+    respuesta: `Si ves "Está tardando más de lo normal":
+1. Esperá unos segundos sin volver a tocar el botón (así no se guarda dos veces).
+2. Revisá tu conexión a internet.
+3. Si sigue, avisale a un administrador: la espera ya quedó registrada.`,
   },
 
   // ───────────────────────── Facturación

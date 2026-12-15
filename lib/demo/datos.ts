@@ -71,7 +71,7 @@ export function datosIniciales(): Tablas {
     product_suppliers: [], promotions: [], customer_transactions: [], debt_notifications: [],
     customer_prices: [], orders: [], order_items: [], channel_keys: [], cash_sessions: [],
     receipts: [], receipt_lines: [], cash_movements: [], import_batches: [],
-    expenses: [], finance_access: [], finance_log: [],
+    expenses: [], finance_access: [], finance_log: [], system_alerts: [],
   };
 
   for (const u of USUARIOS_DEMO) {

@@ -1,7 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Settings2, Store } from "lucide-react";
+import { Activity, ArrowRight, Settings2, Store } from "lucide-react";
 import { obtenerPerfil, catalogosDelUsuario } from "@/lib/dal";
 import { pedidosNuevosPorCatalogo } from "@/lib/ventas-data";
 import { PanelTopbar } from "@/components/layout/PanelTopbar";
@@ -11,9 +11,13 @@ import { Bienvenida, TituloSeccion } from "@/components/catalogs/Bienvenida";
 import { TarjetaNovedades } from "@/components/novedades/TarjetaNovedades";
 import { AvisoInstalar } from "@/components/app/BotonInstalar";
 import { TarjetaFinanzas } from "@/components/finanzas/TarjetaFinanzas";
-import { accesoFinanzas, cargarDatosFinanzas } from "@/lib/finanzas/acceso";
-import { calcularKpis, type Kpis } from "@/lib/finanzas/estadisticas";
+import { accesoFinanzas, cargarResumenFinanzas } from "@/lib/finanzas/acceso";
+import type { Kpis } from "@/lib/finanzas/estadisticas";
+import { kpisDeResumen } from "@/lib/finanzas/resumen";
 import { hoyArgentina } from "@/lib/finanzas/periodos";
+import { cargarEstadoSistema } from "@/lib/sistema-data";
+import { advertencias } from "@/lib/sistema";
+import { AvisosSistema } from "@/components/sistema/AvisosSistema";
 
 export default async function SelectorCatalogoPage() {
   const perfil = await obtenerPerfil();
@@ -27,21 +31,25 @@ export default async function SelectorCatalogoPage() {
     if (ecommerce.length === 0 && sucursales.length > 1) redirect("/panel/sucursales");
   }
   const mostrarSucursales = sucursales.length > 0 || perfil.is_superadmin;
-  const nuevos = await pedidosNuevosPorCatalogo(catalogos.map((c) => c.id));
-  const nuevosEnSucursales = sucursales.reduce((t, s) => t + (nuevos[s.id] ?? 0), 0);
-
-  // Estadísticas: solo dueños y designados. Resumen del mes en la tarjeta.
-  const finanzas = await accesoFinanzas();
-  let kpisMes: Kpis | null = null;
   const hoy = hoyArgentina();
-  if (finanzas.tiene) {
-    try {
-      const desde = `${hoy.slice(0, 7)}-01`;
-      kpisMes = calcularKpis(await cargarDatosFinanzas(desde, hoy), desde, hoy);
-    } catch {
-      kpisMes = null;
-    }
-  }
+
+  // Todo en paralelo: pedidos nuevos, estadísticas del mes y estado del sistema.
+  const [nuevos, finanzas, estado] = await Promise.all([
+    pedidosNuevosPorCatalogo(catalogos.map((c) => c.id)),
+    accesoFinanzas().then(async (acceso) => {
+      if (!acceso.tiene) return { tiene: false, kpis: null as Kpis | null };
+      try {
+        const desde = `${hoy.slice(0, 7)}-01`;
+        return { tiene: true, kpis: kpisDeResumen(await cargarResumenFinanzas(desde, hoy, null)) as Kpis | null };
+      } catch {
+        return { tiene: true, kpis: null as Kpis | null };
+      }
+    }),
+    perfil.is_superadmin ? cargarEstadoSistema() : Promise.resolve(null),
+  ]);
+  const nuevosEnSucursales = sucursales.reduce((t, s) => t + (nuevos[s.id] ?? 0), 0);
+  const kpisMes = finanzas.kpis;
+  const avisos = estado ? advertencias(estado) : [];
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" }).format(new Date(`${hoy}T12:00:00Z`));
 
   return (
@@ -50,6 +58,8 @@ export default async function SelectorCatalogoPage() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
         <Bienvenida nombre={perfil.full_name} bajada="Elegí dónde vas a trabajar." />
+
+        {avisos.length > 0 && <AvisosSistema avisos={avisos} />}
 
         {catalogos.length === 0 && !perfil.is_superadmin ? (
           <div className="mt-10 rounded-comp border border-dashed border-linea-fuerte bg-superficie px-6 py-10 text-center text-sm text-texto-sec">
@@ -135,13 +145,22 @@ export default async function SelectorCatalogoPage() {
         </div>
 
         {perfil.is_superadmin && (
+          <div className="mt-10 flex flex-wrap gap-2">
           <Link
             href="/panel/catalogos"
-            className="mt-10 inline-flex items-center gap-2 rounded-comp-sm border border-linea bg-superficie px-3.5 py-2 text-sm text-texto-sec transition hover:border-linea-fuerte hover:text-texto"
+            className="inline-flex items-center gap-2 rounded-comp-sm border border-linea bg-superficie px-3.5 py-2 text-sm text-texto-sec transition hover:border-linea-fuerte hover:text-texto"
           >
             <Settings2 size={15} />
             Administrar tiendas, sucursales y usuarios
           </Link>
+          <Link
+            href="/panel/sistema"
+            className="inline-flex items-center gap-2 rounded-comp-sm border border-linea bg-superficie px-3.5 py-2 text-sm text-texto-sec transition hover:border-linea-fuerte hover:text-texto"
+          >
+            <Activity size={15} />
+            Estado del sistema
+          </Link>
+          </div>
         )}
       </main>
       <Footer />

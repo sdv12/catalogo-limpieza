@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { obtenerPerfil } from "@/lib/dal";
 import type { DatosFinanzas } from "@/lib/finanzas/estadisticas";
+import type { ResumenFinanzas } from "@/lib/finanzas/resumen";
 
 export type AccesoFinanzas = { tiene: boolean; dueno: boolean; superadmin: boolean; userId: string };
 
@@ -28,4 +29,15 @@ export async function cargarDatosFinanzas(desde: string, hasta: string): Promise
   const { data, error } = await supabase.rpc("finanzas_datos", { p_desde: desde, p_hasta: hasta });
   if (error || !data) throw new Error(error?.message ?? "No se pudieron cargar las estadísticas");
   return data as unknown as DatosFinanzas;
+}
+
+/**
+ * Resumen ya sumado en la base (rápido aunque haya muchas sucursales).
+ * lugar: null = toda la empresa, "general" = solo gastos generales, o el id.
+ */
+export async function cargarResumenFinanzas(desde: string, hasta: string, lugar: string | null): Promise<ResumenFinanzas> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("finanzas_resumen", { p_desde: desde, p_hasta: hasta, p_lugar: lugar ?? undefined });
+  if (error || !data) throw new Error(error?.message ?? "No se pudieron cargar las estadísticas");
+  return data as unknown as ResumenFinanzas;
 }

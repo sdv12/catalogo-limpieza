@@ -16,12 +16,26 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.20.0",
+    fecha: "2026-12-15",
+    titulo: "Avisos de lentitud y de límites, cuentas protegidas",
+    cambios: [
+      "Si algo tarda más de 5 segundos, el panel avisa «Está tardando más de lo normal» y lo deja anotado para los administradores generales.",
+      "Nueva pantalla «Estado del sistema» (inicio, administradores generales): cuánto se usa de la base de datos y de los archivos, gente conectada y esperas largas. Avisa al 70 % del límite del plan y alerta al 90 %.",
+      "Si hay algo para revisar, aparece un aviso arriba de todo en el inicio.",
+      "La cuenta del desarrollador también quedó protegida, igual que la de Matías.",
+      "Hay una cuenta de reserva de emergencia, protegida y dormida: no puede entrar hasta que el desarrollador la despierta con la clave del servidor.",
+      "El inicio carga más rápido: los pedidos nuevos, las estadísticas del mes y el estado del sistema se leen al mismo tiempo.",
+      "Estadísticas mucho más rápidas con muchas sucursales: la base suma todo y manda solo los totales. Un año completo de 30 sucursales pasó de 10 s a menos de 3 s; una sucursal sola, menos de 0,2 s. Los números son exactamente los mismos.",
+    ],
+  },
+  {
     version: "0.19.0",
     fecha: "2026-12-15",
     titulo: "Administradores generales y titular del sistema",
     cambios: [
       "Matías y Agus son administradores generales: control total de tiendas, sucursales, usuarios, permisos, actividad y estadísticas.",
-      "Matías es el titular: nadie puede darlo de baja, quitarle el nivel ni borrar su cuenta.",
+      "La cuenta de Matías está protegida: nadie puede darla de baja, quitarle el nivel ni borrarla.",
       "Nueva lista «Administradores generales» en «Administrar tiendas, sucursales y usuarios», desde donde se puede dar de baja a otro administrador (menos al titular y a uno mismo).",
     ],
   },

@@ -128,3 +128,18 @@ describe("períodos", () => {
     expect(gruposDelPeriodo("2026-01-01", "2026-12-10", "mes")).toHaveLength(12);
   });
 });
+
+describe("resumen agregado (finanzas_resumen)", () => {
+  it("da exactamente lo mismo que el cálculo completo, en cada lugar y agrupación", async () => {
+    const { resumirDatos, estadisticasDeResumen, kpisDeResumen } = await import("@/lib/finanzas/resumen");
+    for (const lugar of [null, A, B, "general"]) {
+      for (const agrupacion of ["dia", "semana", "mes"] as const) {
+        const o = { ...OPTS, agrupacion };
+        const crudo = filtrarDatos(datos(), lugar);
+        const resumen = resumirDatos(crudo, o.desde, o.hasta);
+        expect(estadisticasDeResumen(resumen, o)).toEqual(calcularEstadisticas(crudo, o));
+        expect(kpisDeResumen(resumen)).toEqual(calcularKpis(crudo, o.desde, o.hasta));
+      }
+    }
+  });
+});

@@ -370,20 +370,21 @@ function AdministradoresGenerales({
           Administradores generales
         </h2>
         <p className="mt-1 text-xs text-texto-sec">
-          Tienen control total del sistema. El titular no puede ser dado de baja por nadie.
+          Tienen control total del sistema. Las cuentas protegidas no pueden ser dadas de baja por nadie.
         </p>
         <ul className="mt-3 divide-y divide-linea">
           {administradores.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 py-2">
+            <li key={a.id} className={`flex items-center gap-3 py-2 ${a.dormida ? "opacity-60" : ""}`}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-texto">{a.full_name || a.email}</p>
                 {a.full_name && (
                   <p className="truncate text-xs text-texto-tenue">{a.email}</p>
                 )}
               </div>
-              {a.titular && (
+              {a.dormida && <Badge>Reserva · dormida</Badge>}
+              {a.titular && !a.dormida && (
                 <Badge tono="primario">
-                  <Crown size={12} /> Titular
+                  <Crown size={12} /> Protegido
                 </Badge>
               )}
               {a.soyYo && <Badge>Vos</Badge>}

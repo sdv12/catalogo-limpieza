@@ -1729,6 +1729,33 @@ export type Database = {
           },
         ]
       }
+      system_alerts: {
+        Row: {
+          id: number
+          kind: string
+          path: string
+          duration_ms: number
+          user_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: never
+          kind?: string
+          path: string
+          duration_ms: number
+          user_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: never
+          kind?: string
+          path?: string
+          duration_ms?: number
+          user_id?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       suppliers: {
         Row: {
           address: string | null
@@ -2004,8 +2031,11 @@ export type Database = {
       crear_pedido_externo: { Args: { p_key_id: string; p_payload: Json }; Returns: Json }
       es_dueno_finanzas: { Args: never; Returns: boolean }
       finanzas_datos: { Args: { p_desde: string; p_hasta: string }; Returns: Json }
+      finanzas_resumen: { Args: { p_desde: string; p_hasta: string; p_lugar?: string }; Returns: Json }
       finanzas_lugares: { Args: never; Returns: { id: string; kind: string; name: string }[] }
       tiene_finanzas: { Args: never; Returns: boolean }
+      estado_sistema: { Args: never; Returns: Json }
+      registrar_alerta_lenta: { Args: { p_path: string; p_ms: number }; Returns: undefined }
       guardar_pedido: {
         Args: {
           p_catalog: string

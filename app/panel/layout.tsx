@@ -1,4 +1,5 @@
 import { obtenerPerfil } from "@/lib/dal";
+import { VigiaCarga } from "@/components/app/VigiaCarga";
 
 export default async function PanelLayout({
   children,
@@ -9,5 +10,10 @@ export default async function PanelLayout({
   // cada sección: el selector y /panel/catalogos tienen header propio;
   // /panel/[catalogo] usa CatalogShell.
   await obtenerPerfil();
-  return <>{children}</>;
+  return (
+    <>
+      <VigiaCarga />
+      {children}
+    </>
+  );
 }

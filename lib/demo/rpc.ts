@@ -5,6 +5,8 @@
  */
 import { tabla as tablaBase, recalcularCuenta } from "@/lib/demo/store";
 import { auditar, type Actor } from "@/lib/demo/auditoria";
+import { filtrarDatos, type DatosFinanzas } from "@/lib/finanzas/estadisticas";
+import { resumirDatos } from "@/lib/finanzas/resumen";
 
 type Fila = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const tabla = (n: string) => tablaBase(n) as Fila[];
@@ -583,6 +585,30 @@ export function ejecutarRpc(nombre: string, x: Fila, a: Actor): unknown {
     case "tiene_finanzas": return tieneFinanzas(a);
     case "es_dueno_finanzas": return esSuper(a) || tabla("finance_access").some((f) => f.user_id === a.uid && f.role === "dueno");
     case "finanzas_datos": return finanzasDatos(a, x);
+    case "finanzas_resumen": {
+      const crudo = finanzasDatos(a, x) as unknown as DatosFinanzas;
+      return resumirDatos(filtrarDatos(crudo, (x.p_lugar as string) ?? null), x.p_desde, x.p_hasta);
+    }
+    case "registrar_alerta_lenta": {
+      if (!a.uid || !(Number(x.p_ms) >= 5000)) return null;
+      tabla("system_alerts").push({ id: tabla("system_alerts").length + 1, kind: "lentitud", path: String(x.p_path).slice(0, 200), duration_ms: Number(x.p_ms), user_id: a.uid, created_at: ahora() });
+      return null;
+    }
+    case "estado_sistema": {
+      if (!esSuper(a)) return falla("Solo los administradores generales ven el estado del sistema");
+      const alertas = tabla("system_alerts");
+      const desde = (h: number) => alertas.filter((l) => Date.now() - Date.parse(l.created_at) < h * 3600_000).length;
+      const tablas = ["audit_log", "orders", "order_items", "products", "product_variants", "customers"]
+        .map((nombre) => ({ nombre, filas: tabla(nombre).length, bytes: JSON.stringify(tabla(nombre)).length * 3 }));
+      return {
+        db_bytes: 14 * 1024 * 1024 + tablas.reduce((t, x) => t + x.bytes, 0), storage_bytes: 22 * 1024 * 1024,
+        conexiones: 6, conexiones_max: 60, consulta_mas_larga_s: 0, tablas,
+        alertas_24h: desde(24), alertas_7d: desde(24 * 7),
+        ultimas_alertas: [...alertas].reverse().slice(0, 30).map((l) => ({
+          ...l, email: tabla("profiles").find((p) => p.id === l.user_id)?.email ?? null,
+        })),
+      };
+    }
     case "finanzas_lugares":
       return tieneFinanzas(a)
         ? tabla("catalogs").filter((c) => c.is_active)

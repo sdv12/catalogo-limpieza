@@ -21,6 +21,8 @@ export type AdministradorVista = {
   email: string | null;
   full_name: string | null;
   titular: boolean;
+  /** Reserva de emergencia: protegida e inactiva hasta despertarla. */
+  dormida: boolean;
   soyYo: boolean;
 };
 
@@ -86,15 +88,16 @@ export default async function AdminCatalogosPage() {
             .map((p) => p.email)
             .filter((e): e is string => !!e)}
           administradores={(perfiles ?? [])
-            .filter((p) => p.is_superadmin && p.is_active)
+            .filter((p) => p.is_superadmin && (p.is_active || p.is_titular))
             .map((p) => ({
               id: p.id,
               email: p.email,
               full_name: p.full_name,
               titular: !!p.is_titular,
+              dormida: !p.is_active,
               soyYo: p.id === yo.id,
             }))
-            .sort((a, b) => Number(b.titular) - Number(a.titular))}
+            .sort((a, b) => Number(a.dormida) - Number(b.dormida) || Number(b.titular) - Number(a.titular))}
         />
       </main>
       <Footer />
