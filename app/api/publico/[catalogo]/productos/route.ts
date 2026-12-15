@@ -29,14 +29,25 @@ export async function GET(
   const { catalogo } = await params;
   const sp = req.nextUrl.searchParams;
 
+  // ?ids=a,b,c → solo esos productos (carga incremental, hasta 100 por pedido)
+  const ids = (sp.get("ids") ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter((x) => /^[0-9a-f-]{36}$/i.test(x))
+    .slice(0, 100);
+  if (sp.get("ids") !== null && ids.length === 0) {
+    return jsonPublico({ catalogo, total: 0, productos: [] }, origin, { maxAge: 60 });
+  }
+
   const supabase = createPublicClient();
   const { data, error } = await supabase.rpc("storefront_products", {
     p_catalog_slug: catalogo,
     p_q: sp.get("q") || undefined,
     p_category: sp.get("categoria") || undefined,
     p_sku: sp.get("sku") || undefined,
-    p_limit: Number(sp.get("limit")) || 60,
+    p_limit: ids.length ? 200 : Number(sp.get("limit")) || 60,
     p_offset: Number(sp.get("offset")) || 0,
+    p_ids: ids.length ? ids : undefined,
   });
 
   if (error) {

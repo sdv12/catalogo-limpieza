@@ -2034,6 +2034,7 @@ export type Database = {
       finanzas_resumen: { Args: { p_desde: string; p_hasta: string; p_lugar?: string }; Returns: Json }
       finanzas_lugares: { Args: never; Returns: { id: string; kind: string; name: string }[] }
       tiene_finanzas: { Args: never; Returns: boolean }
+      storefront_indice: { Args: { p_catalog_slug: string }; Returns: Json }
       estado_sistema: { Args: never; Returns: Json }
       registrar_alerta_lenta: { Args: { p_path: string; p_ms: number }; Returns: undefined }
       guardar_pedido: {
@@ -2158,6 +2159,7 @@ export type Database = {
           p_offset?: number
           p_q?: string
           p_sku?: string
+          p_ids?: string[]
         }
         Returns: Json
       }

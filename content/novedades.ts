@@ -16,6 +16,16 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.21.0",
+    fecha: "2026-12-15",
+    titulo: "Las tiendas cargan solo lo que cambió",
+    cambios: [
+      "Aura y Aromas guardan una copia del catálogo en el navegador de cada cliente y la muestran al instante al volver a entrar.",
+      "Después consultan un índice liviano del panel: si no cambió nada no descargan nada; si cambiaste un producto (precio, stock, fotos, nombre), bajan solo ese.",
+      "La actualización automática cada 5 minutos también pasó a ser liviana. Si algo falla, la tienda vuelve a la carga completa de siempre.",
+    ],
+  },
+  {
     version: "0.20.0",
     fecha: "2026-12-15",
     titulo: "Avisos de lentitud y de límites, cuentas protegidas",
