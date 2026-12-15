@@ -4,13 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { MoreVertical, Copy, Trash2, RotateCcw, Pencil } from "lucide-react";
 import Link from "next/link";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { DialogoBajaProducto } from "@/components/products/DialogoBajaProducto";
 import { notificar } from "@/lib/ui";
-import {
-  duplicarProducto,
-  eliminarProducto,
-  restaurarProducto,
-} from "@/app/panel/[catalogo]/productos/actions";
+import { duplicarProducto, restaurarProducto } from "@/app/panel/[catalogo]/productos/actions";
 
 export function ProductRowActions({
   slug,
@@ -94,22 +90,17 @@ export function ProductRowActions({
         </div>
       )}
 
-      <ConfirmDialog
-        abierto={confirmar === "baja"}
+      {confirmar === "baja" && (
+      <DialogoBajaProducto
         onCerrar={() => setConfirmar(null)}
-        titulo="Dar de baja el producto"
-        mensaje={
-          <>
-            ¿Dar de baja <strong>{producto.name}</strong>? Se oculta del catálogo
-            pero queda en el historial y podés reactivarlo.
-          </>
-        }
-        textoConfirmar="Dar de baja"
-        peligro
-        onConfirmar={async () => {
-          await correr(() => eliminarProducto(slug, producto.id));
+        slug={slug}
+        producto={producto}
+        onHecho={(r) => {
+          notificar(r);
+          if (r.ok) router.refresh();
         }}
       />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { exigirEdicion, type ResultadoAccion } from "@/lib/guards";
+import { confirmarConContrasena, sesionConGoogle } from "@/lib/reautenticacion";
 import { tienePermiso } from "@/lib/roles";
 import { BUCKET_IMAGENES, type MotivoStock } from "@/lib/constants";
 import {
@@ -399,15 +400,31 @@ export async function actualizarProducto(
 // ------------------------------------------------------------
 // Baja / restauración / duplicado
 // ------------------------------------------------------------
+/** ¿Hay que pedir la contraseña para dar de baja? (no, si entró con Google) */
+export async function bajaPideContrasena(slug: string): Promise<boolean> {
+  await exigirEdicion(slug);
+  return !(await sesionConGoogle());
+}
+
 export async function eliminarProducto(
   slug: string,
   productId: string,
+  contrasena?: string,
 ): Promise<ResultadoAccion> {
   const catalogo = await exigirEdicion(slug);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (!(await sesionConGoogle())) {
+    if (!contrasena) {
+      return { ok: false, message: "Confirmá tu contraseña para dar de baja el producto", data: { requiereContrasena: true } };
+    }
+    if (!(await confirmarConContrasena("baja_producto", contrasena))) {
+      return { ok: false, message: "Contraseña incorrecta", data: { requiereContrasena: true } };
+    }
+  }
 
   const { error } = await supabase
     .from("products")

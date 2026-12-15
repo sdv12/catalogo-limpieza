@@ -1729,6 +1729,12 @@ export type Database = {
           },
         ]
       }
+      confirmaciones_sensibles: {
+        Row: { id: number; user_id: string; accion: string; expira: string; created_at: string }
+        Insert: { id?: never; user_id: string; accion: string; expira?: string; created_at?: string }
+        Update: { id?: never; user_id?: string; accion?: string; expira?: string; created_at?: string }
+        Relationships: []
+      }
       system_alerts: {
         Row: {
           id: number

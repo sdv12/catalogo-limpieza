@@ -802,6 +802,26 @@ Después, el administrador de esa sucursal maneja sus empleados y permisos desde
 3. Si sigue, avisale a un administrador: la espera ya quedó registrada.`,
   },
 
+  {
+    id: "login-google",
+    categoria: "General",
+    titulo: "Entrar con Google",
+    claves: ["google", "gmail", "entrar con google", "login google", "iniciar sesion google", "cuenta de google"],
+    respuesta: `En la pantalla de ingreso tocá "Entrar con Google" y elegí tu cuenta.
+- Solo funciona si un administrador ya te dio de alta con ese mismo email de Gmail.
+- Si dice "Esa cuenta de Google no está habilitada", pedí que te den de alta con ese email.`,
+  },
+  {
+    id: "baja-contrasena",
+    categoria: "Productos",
+    titulo: "Por qué me pide la contraseña al dar de baja",
+    claves: ["contraseña", "contrasena", "pide contraseña", "dar de baja", "eliminar producto", "borrar producto", "confirmar"],
+    respuesta: `Dar de baja un producto lo saca de las tiendas, así que pide confirmar quién sos:
+- Si entraste con email y contraseña, escribí tu contraseña en el aviso.
+- Si entraste con Google, no te la pide.
+El producto queda en el historial y se puede reactivar.`,
+  },
+
   // ───────────────────────── Facturación
   {
     id: "facturacion",

@@ -16,6 +16,16 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.22.0",
+    fecha: "2026-12-15",
+    titulo: "Entrar con Google y contraseña para dar de baja productos",
+    cambios: [
+      "Se puede entrar al panel con la cuenta de Google (solo las cuentas ya dadas de alta, con el mismo email).",
+      "Para dar de baja un producto hay que escribir la contraseña. Quien entró con Google no la necesita.",
+      "Las alertas de lentitud respetan su tope aunque lleguen muchas a la vez.",
+    ],
+  },
+  {
     version: "0.21.0",
     fecha: "2026-12-15",
     titulo: "Las tiendas cargan solo lo que cambió",

@@ -9,6 +9,8 @@ create table auth.users (
   email_confirmed_at timestamptz, phone text,
   created_at timestamptz default now(), updated_at timestamptz default now()
 );
+create function auth.jwt() returns jsonb language sql stable as
+  $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create schema storage;
