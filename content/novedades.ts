@@ -16,6 +16,16 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.19.0",
+    fecha: "2026-12-15",
+    titulo: "Administradores generales y titular del sistema",
+    cambios: [
+      "Matías y Agus son administradores generales: control total de tiendas, sucursales, usuarios, permisos, actividad y estadísticas.",
+      "Matías es el titular: nadie puede darlo de baja, quitarle el nivel ni borrar su cuenta.",
+      "Nueva lista «Administradores generales» en «Administrar tiendas, sucursales y usuarios», desde donde se puede dar de baja a otro administrador (menos al titular y a uno mismo).",
+    ],
+  },
+  {
     version: "0.18.0",
     fecha: "2026-12-12",
     titulo: "Más rápido y más firme con muchos usuarios a la vez",

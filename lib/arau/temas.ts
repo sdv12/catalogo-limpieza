@@ -760,11 +760,24 @@ Deja de tener acceso a ese catálogo. Sus cambios anteriores siguen en "Activida
     titulo: "Crear una sucursal o tienda nueva",
     claves: ["crear catalogo", "nuevo catalogo", "catalogos", "crear sucursal", "nueva sucursal", "abrir sucursal", "nueva tienda", "nuevo local"],
     requiere: "superadmin",
-    respuesta: `Solo el administrador general (el desarrollador) crea sucursales y tiendas.
+    respuesta: `Solo los administradores generales crean sucursales y tiendas.
 1. En la pantalla principal tocá "Administrar tiendas, sucursales y usuarios".
 2. En "Nueva tienda o sucursal" poné el nombre y elegí el tipo (Sucursal o Tienda online).
 3. Agregale el administrador del negocio y el equipo con su rol.
 Después, el administrador de esa sucursal maneja sus empleados y permisos desde "Usuarios" y ve todo lo que se hizo en "Actividad".`,
+  },
+
+  {
+    id: "administradores-generales",
+    categoria: "Usuarios",
+    titulo: "Administradores generales y titular",
+    claves: ["administrador general", "administradores generales", "superadmin", "titular", "dar de baja administrador", "quitar administrador", "control total"],
+    requiere: "superadmin",
+    respuesta: `Los administradores generales tienen control total: todas las tiendas y sucursales, usuarios, permisos, actividad y estadísticas.
+- Los ves en "Administrar tiendas, sucursales y usuarios" → "Administradores generales".
+- El titular (corona) no puede ser dado de baja por nadie, ni perder su nivel.
+- Al resto los puede dar de baja otro administrador general con el tachito: pierde el nivel y su cuenta queda desactivada.
+- Nadie puede darse de baja a sí mismo.`,
   },
 
   // ───────────────────────── Facturación

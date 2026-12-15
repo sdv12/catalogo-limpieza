@@ -226,3 +226,37 @@ export async function quitarMiembro(
   revalidatePath("/panel/catalogos");
   return { ok: true, message: "Usuario quitado del catálogo" };
 }
+
+/**
+ * Da de baja a un administrador general: le quita el nivel y desactiva la
+ * cuenta. El titular del sistema está protegido también en la base
+ * (trigger protect_profile_privileges), así que nadie puede quitarlo.
+ */
+export async function bajaAdministradorGeneral(userId: string): Promise<Resultado> {
+  const yo = await exigirSuperadmin();
+  if (!z.string().uuid().safeParse(userId).success) {
+    return { ok: false, message: "Usuario inválido" };
+  }
+  if (userId === yo.id) {
+    return { ok: false, message: "No podés darte de baja a vos mismo" };
+  }
+  const supabase = await createClient();
+  const { data: objetivo } = await supabase
+    .from("profiles")
+    .select("id, is_superadmin, is_titular")
+    .eq("id", userId)
+    .maybeSingle();
+  if (!objetivo?.is_superadmin) {
+    return { ok: false, message: "Ese usuario no es administrador general" };
+  }
+  if (objetivo.is_titular) {
+    return { ok: false, message: "El titular del sistema no puede ser dado de baja" };
+  }
+  const { error } = await supabase
+    .from("profiles")
+    .update({ is_superadmin: false, is_active: false })
+    .eq("id", userId);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/panel/catalogos");
+  return { ok: true, message: "Administrador dado de baja" };
+}

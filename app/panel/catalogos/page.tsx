@@ -16,8 +16,16 @@ export type MiembroVista = {
   is_superadmin: boolean;
 };
 
+export type AdministradorVista = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  titular: boolean;
+  soyYo: boolean;
+};
+
 export default async function AdminCatalogosPage() {
-  await exigirSuperadmin();
+  const yo = await exigirSuperadmin();
   const supabase = await createClient();
 
   const [{ data: catalogos }, { data: miembros }, { data: perfiles }] =
@@ -31,7 +39,7 @@ export default async function AdminCatalogosPage() {
         .select("catalog_id, user_id, role"),
       supabase
         .from("profiles")
-        .select("id, email, full_name, is_superadmin, is_active")
+        .select("id, email, full_name, is_superadmin, is_active, is_titular")
         .order("email"),
     ]);
 
@@ -77,6 +85,16 @@ export default async function AdminCatalogosPage() {
             .filter((p) => p.is_superadmin && p.is_active)
             .map((p) => p.email)
             .filter((e): e is string => !!e)}
+          administradores={(perfiles ?? [])
+            .filter((p) => p.is_superadmin && p.is_active)
+            .map((p) => ({
+              id: p.id,
+              email: p.email,
+              full_name: p.full_name,
+              titular: !!p.is_titular,
+              soyYo: p.id === yo.id,
+            }))
+            .sort((a, b) => Number(b.titular) - Number(a.titular))}
         />
       </main>
       <Footer />

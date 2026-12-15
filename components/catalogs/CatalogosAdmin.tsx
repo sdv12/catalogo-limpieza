@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Store, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { Store, ChevronDown, ChevronRight, Trash2, ShieldCheck, Crown } from "lucide-react";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select } from "@/components/ui/Field";
@@ -16,8 +16,9 @@ import {
   agregarMiembro,
   cambiarRolMiembro,
   quitarMiembro,
+  bajaAdministradorGeneral,
 } from "@/app/panel/catalogos/actions";
-import type { MiembroVista } from "@/app/panel/catalogos/page";
+import type { MiembroVista, AdministradorVista } from "@/app/panel/catalogos/page";
 
 type Catalogo = {
   id: string;
@@ -40,16 +41,23 @@ export function CatalogosAdmin({
   catalogos,
   miembrosPorCatalogo,
   superadmins,
+  administradores,
 }: {
   catalogos: Catalogo[];
   miembrosPorCatalogo: Record<string, MiembroVista[]>;
   superadmins: string[];
+  administradores: AdministradorVista[];
 }) {
   const router = useRouter();
   const [nuevo, accionNuevo] = useActionState(crearCatalogo, null);
 
   return (
     <div className="space-y-6">
+      <AdministradoresGenerales
+        administradores={administradores}
+        onCambio={() => router.refresh()}
+      />
+
       <Card>
         <CardBody>
           <h2 className="text-sm font-semibold text-texto">Nueva tienda o sucursal</h2>
@@ -337,6 +345,77 @@ function CatalogoRow({
         onConfirmar={async () => {
           if (!miembroAQuitar) return;
           const r = await quitarMiembro(catalogo.id, miembroAQuitar.user_id);
+          notificar(r);
+          if (r.ok) onCambio();
+        }}
+      />
+    </Card>
+  );
+}
+
+function AdministradoresGenerales({
+  administradores,
+  onCambio,
+}: {
+  administradores: AdministradorVista[];
+  onCambio: () => void;
+}) {
+  const [aDarDeBaja, setADarDeBaja] = useState<AdministradorVista | null>(null);
+
+  return (
+    <Card>
+      <CardBody>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-texto">
+          <ShieldCheck size={16} className="text-primario" />
+          Administradores generales
+        </h2>
+        <p className="mt-1 text-xs text-texto-sec">
+          Tienen control total del sistema. El titular no puede ser dado de baja por nadie.
+        </p>
+        <ul className="mt-3 divide-y divide-linea">
+          {administradores.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm text-texto">{a.full_name || a.email}</p>
+                {a.full_name && (
+                  <p className="truncate text-xs text-texto-tenue">{a.email}</p>
+                )}
+              </div>
+              {a.titular && (
+                <Badge tono="primario">
+                  <Crown size={12} /> Titular
+                </Badge>
+              )}
+              {a.soyYo && <Badge>Vos</Badge>}
+              {!a.titular && !a.soyYo && (
+                <button
+                  type="button"
+                  onClick={() => setADarDeBaja(a)}
+                  className="shrink-0 rounded-comp-sm p-1.5 text-texto-sec hover:bg-error-suave hover:text-error"
+                  aria-label={`Dar de baja a ${a.email}`}
+                >
+                  <Trash2 size={15} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </CardBody>
+      <ConfirmDialog
+        abierto={!!aDarDeBaja}
+        onCerrar={() => setADarDeBaja(null)}
+        titulo="Dar de baja administrador"
+        mensaje={
+          <>
+            ¿Dar de baja a <strong>{aDarDeBaja?.email}</strong>? Pierde el nivel de
+            administrador general y su cuenta queda desactivada.
+          </>
+        }
+        textoConfirmar="Dar de baja"
+        peligro
+        onConfirmar={async () => {
+          if (!aDarDeBaja) return;
+          const r = await bajaAdministradorGeneral(aDarDeBaja.id);
           notificar(r);
           if (r.ok) onCambio();
         }}
